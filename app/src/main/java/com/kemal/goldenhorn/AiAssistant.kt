@@ -27,9 +27,10 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-// AI asistanı, ilk FTC Türkiye yarışmasına kadar kilitli:
-// 5 Aralık 2026, 00:00 (İstanbul) — 1. Hisar Turnuvası
-const val AI_UNLOCK_MS = 1796418000000L
+// Ortak kilit tarihi — ilk FTC Türkiye yarışması:
+// 5 Aralık 2026, 00:00 (İstanbul) — 1. Hisar Turnuvası.
+// AI asistanı artık açık; bu kilit mühendislik defterinde (TechScreen) kullanılıyor.
+const val NOTEBOOK_UNLOCK_MS = 1796418000000L
 
 object AiService {
     private fun post(path: String, bodyJson: String): String {
@@ -67,7 +68,6 @@ object AiService {
 @Composable
 fun AiScreen() {
     LangManager.isTurkish
-    if (System.currentTimeMillis() < AI_UNLOCK_MS) { AiLockedView(); return }
 
     val scope = rememberCoroutineScope()
     var question by remember { mutableStateOf("") }
@@ -161,9 +161,9 @@ fun AiScreen() {
 }
 
 @Composable
-private fun AiLockedView() {
+fun LockedView(title: String) {
     LangManager.isTurkish
-    val daysLeft = ((AI_UNLOCK_MS - System.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0)
+    val daysLeft = ((NOTEBOOK_UNLOCK_MS - System.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0)
     Column(
         Modifier.fillMaxSize().padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -173,7 +173,7 @@ private fun AiLockedView() {
             Icon(sf("lock.fill"), null, tint = C.honey, modifier = Modifier.size(38.dp))
         }
         Spacer(Modifier.height(16.dp))
-        Text(LangManager.t("AI Asistan", "AI Assistant"), color = C.honey, fontSize = 24.sp, fontWeight = FontWeight.Black)
+        Text(title, color = C.honey, fontSize = 24.sp, fontWeight = FontWeight.Black)
         Spacer(Modifier.height(8.dp))
         Text(
             LangManager.t("İlk FTC Türkiye yarışmasında açılacak", "Unlocks at the first FTC Turkey event"),

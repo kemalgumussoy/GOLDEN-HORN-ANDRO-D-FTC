@@ -17,6 +17,10 @@ import kotlin.math.sqrt
 @Composable
 fun TechScreen(store: Store) {
     LangManager.isTurkish
+    // Mühendislik defteri ilk FTC Türkiye yarışmasına kadar kilitli (5 Aralık 2026).
+    if (System.currentTimeMillis() < NOTEBOOK_UNLOCK_MS) {
+        LockedView(LangManager.t("Mühendislik Defteri", "Engineering Notebook")); return
+    }
     var mass by remember { mutableFloatStateOf(14f) }
     var force by remember { mutableFloatStateOf(153.5f) }
     var showCalc by remember { mutableStateOf(true) }
