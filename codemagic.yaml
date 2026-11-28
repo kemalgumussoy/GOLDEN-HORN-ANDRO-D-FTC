@@ -1,45 +1,26 @@
 workflows:
-  swiftui-to-android-ftc:
-    name: Golden Horn BIOBUZZ to Android
+  android-debug:
+    name: Android Debug APK
     max_build_duration: 60
     instance_type: mac_mini_m2
+
     environment:
-      groups:
-        - github_credentials
+      java: 17
+
     scripts:
-      - name: Skip CLI Kurulumu
+      - name: gradlew çalıştırılabilir yap
         script: |
-          brew install skiptools/skip/skip
+          chmod +x ./gradlew
 
-      - name: Skip Projesi Oluştur ve Swift Dosyalarını Aktar
+      - name: Debug APK üret
         script: |
-          set -e
-          # SwiftUI kodunu doğrudan Kotlin/Compose'a çeviren transpiled-app modu
-          skip init --transpiled-app --appid=com.goldenhorn.biobuzz BioBuzzAndroid BioBuzz
-          
-          # Oluşan örnek kaynak dosyaları temizle ve kendi Swift dosyalarını kopyala
-          rm -rf BioBuzzAndroid/Sources/BioBuzz/*
-          find . -maxdepth 4 -name "*.swift" ! -path "./BioBuzzAndroid/*" -exec cp {} BioBuzzAndroid/Sources/BioBuzz/ \;
-
-      - name: Android APK Derlemesi
-        script: |
-          set -e
-          cd BioBuzzAndroid/Android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Oluşan Projeyi GOLDEN-HORN-ANDRO-D-FTC Reposuna Gönder
-        script: |
-          set -e
-          cd BioBuzzAndroid
-          git init
-          git config user.name "Codemagic Bot"
-          git config user.email "bot@codemagic.io"
-          git add .
-          git commit -m "Golden-Horn-BIOBUZZ-FTC SwiftUI kodundan otomatik Android aktarımı"
-          git branch -M main
-          git remote add origin https://${GITHUB_TOKEN}@://github.com
-          git push -f origin main
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
     artifacts:
-      - BioBuzzAndroid/Android/app/build/outputs/**/*.apk
+      - app/build/outputs/apk/debug/*.apk
+
+    # İstersen e-posta bildirimi için (opsiyonel):
+    # publishing:
+    #   email:
+    #     recipients:
+    #       - kemalgumussoy@ielev.k12.tr
